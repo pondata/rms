@@ -164,6 +164,91 @@
     return null;
   }
 
+  // ----- <rms-callback-form> ---------------------------------------------
+  // The "Just have Justin call you?" mini-form. Used on the homepage in 2+
+  // places. Same Apps Script POST + honeypot + 9-field padding as PR #39.
+  var APPS_SCRIPT_FORM_URL = 'https://script.google.com/macros/s/AKfycbx-ObsqmyFUYUeFsQjVri4lt42scvHeztXXDU43PCxDbnLeuc1RLZEhW1ME21V2YBUXCQ/exec';
+
+  function buildCallbackFormHTML(uid, source) {
+    var nameId = 'cb-' + uid + '-name';
+    var phoneId = 'cb-' + uid + '-phone';
+    var hpId = 'cb-' + uid + '-website';
+    var btnId = 'cb-' + uid + '-submit';
+    var statusId = 'cb-' + uid + '-status';
+    return (
+      '<form class="rms-cb-form" data-cb-source="' + source + '">' +
+        '<p class="rms-cb-title">Just have Justin call you?</p>' +
+        '<p class="rms-cb-sub">Name + phone, that’s it. He’ll call within one business day.</p>' +
+        '<div class="rms-cb-field">' +
+          '<label for="' + nameId + '" class="sr-only">Your name</label>' +
+          '<input type="text" id="' + nameId + '" data-cb-name placeholder="Your name *" required autocomplete="name">' +
+        '</div>' +
+        '<div class="rms-cb-field">' +
+          '<label for="' + phoneId + '" class="sr-only">Phone number</label>' +
+          '<input type="tel" id="' + phoneId + '" data-cb-phone placeholder="Phone *" required autocomplete="tel" inputmode="tel">' +
+        '</div>' +
+        '<div aria-hidden="true" class="rms-cb-honeypot">' +
+          '<label for="' + hpId + '">Leave this field empty</label>' +
+          '<input type="text" id="' + hpId + '" data-cb-honeypot tabindex="-1" autocomplete="off" value="">' +
+        '</div>' +
+        '<button type="submit" id="' + btnId + '" data-cb-submit class="btn btn-primary rms-cb-submit">Request a call</button>' +
+        '<p id="' + statusId + '" data-cb-status role="status" aria-live="polite" class="rms-cb-status"></p>' +
+      '</form>'
+    );
+  }
+
+  class RmsCallbackForm extends HTMLElement {
+    static get observedAttributes() { return ['source']; }
+    connectedCallback() { this.render(); }
+    render() {
+      var source = this.getAttribute('source') || 'callback_mini';
+      RmsCallbackForm._uid = (RmsCallbackForm._uid || 0) + 1;
+      var uid = String(RmsCallbackForm._uid);
+      this.innerHTML = buildCallbackFormHTML(uid, source);
+      this.querySelector('form').addEventListener('submit', this._onSubmit.bind(this));
+    }
+    _onSubmit(e) {
+      e.preventDefault();
+      var form = this.querySelector('form');
+      var btn = form.querySelector('[data-cb-submit]');
+      var status = form.querySelector('[data-cb-status]');
+      var source = form.getAttribute('data-cb-source') || 'callback_mini';
+      if (form.querySelector('[data-cb-honeypot]').value) {
+        status.textContent = '✓ Got it — Justin will call within 1 business day.';
+        status.className = 'rms-cb-status rms-cb-status-ok';
+        form.reset();
+        return;
+      }
+      btn.textContent = 'Sending…'; btn.disabled = true;
+      var name = form.querySelector('[data-cb-name]').value;
+      var phone = form.querySelector('[data-cb-phone]').value;
+      var fd = new FormData();
+      fd.append('name', name);
+      fd.append('email', 'callback-no-email@rivermountainsystems.com');
+      fd.append('company', '');
+      fd.append('phone', phone);
+      fd.append('size', '');
+      fd.append('need', 'Phone callback');
+      fd.append('budget', '');
+      fd.append('timeline', 'Callback request');
+      fd.append('message', '📞 CALLBACK REQUEST — Name: ' + name + ' · Phone: ' + phone + ' · Source: ' + source + ' · No email provided.');
+      fd.append('source', source);
+      fetch(APPS_SCRIPT_FORM_URL, { method: 'POST', mode: 'no-cors', body: fd })
+        .then(function () {
+          if (window.rmsTrack) window.rmsTrack('form_submit', { form: 'callback_mini', source: source });
+          status.textContent = '✓ Got it — Justin will call within 1 business day.';
+          status.className = 'rms-cb-status rms-cb-status-ok';
+          form.reset();
+          btn.textContent = 'Request a call'; btn.disabled = false;
+        })
+        .catch(function () {
+          status.textContent = 'Something went wrong. Please call (360) 644-4820.';
+          status.className = 'rms-cb-status rms-cb-status-err';
+          btn.textContent = 'Request a call'; btn.disabled = false;
+        });
+    }
+  }
+
   // Register on DOMContentLoaded fallback, but custom-element registration is
   // safe to run immediately — the upgrade happens whenever the element shows up.
   if (!customElements.get('rms-nav')) {
@@ -171,6 +256,9 @@
   }
   if (!customElements.get('rms-footer')) {
     customElements.define('rms-footer', RmsFooter);
+  }
+  if (!customElements.get('rms-callback-form')) {
+    customElements.define('rms-callback-form', RmsCallbackForm);
   }
 
   // ----- Cal.com link attribution ----------------------------------------

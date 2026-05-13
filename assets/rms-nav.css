@@ -229,3 +229,70 @@ rms-nav:empty {
   right: 0;
   z-index: 100;
 }
+
+/* ---------- <rms-callback-form> ---------- */
+rms-callback-form { display: block; max-width: 520px; margin: 0 auto; }
+.rms-cb-form {
+  background: #f0fdfa;
+  border: 1px solid #14b8a6;
+  border-radius: 14px;
+  padding: 1.5rem 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 4px 18px rgba(20, 184, 166, 0.08);
+}
+.rms-cb-title { font-weight: 700; color: #0f172a; font-size: 1.1rem; margin: 0; }
+.rms-cb-sub { color: #475569; font-size: 0.92rem; margin: 0; line-height: 1.5; }
+.rms-cb-field { display: block; }
+.rms-cb-field input {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  font-size: 1rem;
+  font-family: inherit;
+  color: #0f172a;
+  background: #fff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  min-height: 48px;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rms-cb-field input:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+}
+.rms-cb-field input::placeholder { color: #94a3b8; }
+.rms-cb-honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+.rms-cb-submit {
+  align-self: stretch;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.85rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  background: #14b8a6 !important;
+  color: #0f172a !important;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 0.25rem;
+}
+.rms-cb-submit:hover { background: #0d9488 !important; color: #fff !important; }
+.rms-cb-submit:disabled { opacity: 0.65; cursor: wait; }
+.rms-cb-status { margin: 0; font-size: 0.92rem; min-height: 1.2em; }
+.rms-cb-status-ok { color: #0d9488; font-weight: 600; }
+.rms-cb-status-err { color: #ef4444; font-weight: 600; }
+
+@media (min-width: 600px) {
+  .rms-cb-form { padding: 1.75rem; gap: 1rem; }
+  .rms-cb-title { font-size: 1.2rem; }
+}
