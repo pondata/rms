@@ -29,7 +29,6 @@
 
   const NAV_ITEMS = [
     { key: 'it',           href: '/services/it-operations.html',     label: 'IT' },
-    { key: 'logistics',    href: '/services/logistics-events.html',  label: 'Logistics' },
     { key: 'industries',   href: '/industries/',                     label: 'Industries' },
     { key: 'pricing',      href: '/pricing.html',                    label: 'Pricing' },
     { key: 'how-we-work',  href: '/case-studies/',                   label: 'How we work' },
@@ -160,7 +159,6 @@
     if (/^\/about/.test(path)) return 'about';
     if (/^\/contact/.test(path)) return 'contact';
     if (/^\/blog/.test(path)) return 'blog';
-    if (/^\/logistics-systems/.test(path)) return 'logistics';
     return null;
   }
 
